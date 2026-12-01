@@ -64,7 +64,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F0EB] flex items-center justify-center p-4 sm:p-6 lg:p-8 text-[#1A1817]">
+    <div className="min-h-screen w-full bg-[#FAF7F2] dark:bg-[#141211] flex items-center justify-center p-4 sm:p-6 lg:p-8 text-[#1A1817] dark:text-[#F5F2EB]">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#C85A2B] flex items-center justify-center text-white shadow-xs">
@@ -106,7 +106,7 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="Alex Johnson"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
             />
           </div>
 
@@ -125,7 +125,7 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="alexj"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
             />
           </div>
 
@@ -144,7 +144,7 @@ export default function SignUpPage() {
               onChange={handleChange}
               placeholder="you@example.com"
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
             />
           </div>
 
@@ -164,7 +164,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
               />
               <button
                 type="button"
@@ -197,7 +197,7 @@ export default function SignUpPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
               />
               <button
                 type="button"
@@ -248,7 +248,7 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-[#B85024] hover:bg-[#A3431D] active:bg-[#8F3918] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 px-4 bg-[#C85A2B] hover:bg-[#B85024] active:bg-[#A3431D] dark:bg-[#C85A2B] dark:hover:bg-[#B85024] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {loading ? "Creating Account..." : "Create Account"}
           </button>
