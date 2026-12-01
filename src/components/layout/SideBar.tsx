@@ -35,7 +35,7 @@ export default function Sidebar() {
   return (
     <>
       {/* Mobile Bottom Fixed Navigation */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#FFFFFF] dark:bg-[#1C1A17] border-t border-[#EFE8DF] dark:border-[#2E2926] flex items-center justify-around px-2 z-50 shadow-lg transition-colors">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#FAF7F2] dark:bg-[#1D1A18] border-t border-[#E8E0D5] dark:border-[#2E2926] flex items-center justify-around px-2 z-50 shadow-lg transition-colors">
         {mobileNavItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -63,7 +63,7 @@ export default function Sidebar() {
       </div>
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex sticky top-16.25 left-0 bottom-0 h-[calc(100vh-65px)] w-64 bg-[#FFFFFF] dark:bg-[#141211] border-r border-[#EFE8DF] dark:border-[#2E2926] flex-col justify-between z-40 transition-colors">
+      <aside className="hidden lg:flex sticky top-16.25 left-0 bottom-0 h-[calc(100vh-65px)] w-64 bg-[#FAF7F2] dark:bg-[#141211] border-r border-[#E8E0D5] dark:border-[#2E2926] flex-col justify-between z-40 transition-colors">
         <div className="p-4 space-y-4">
           <nav className="flex flex-col gap-1.5 pt-2">
             {mobileNavItems.map((item) => {

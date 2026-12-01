@@ -35,7 +35,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#FAF7F2] border-b border-[#EFE8DF] px-4 py-3 md:px-8">
+    <header className="sticky top-0 z-50 w-full bg-[#FAF7F2] dark:bg-[#1D1A18] border-b border-[#E8E0D5] dark:border-[#2E2926] px-4 py-3 md:px-8 transition-colors">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         {/* Brand Header */}
         <div className="flex items-center justify-between w-full sm:w-auto gap-4">
@@ -43,7 +43,7 @@ export default function Navbar() {
             <div className="bg-[#C85A2B] text-white p-2 rounded-xl">
               <Book className="w-5 h-5" />
             </div>
-            <span className="font-serif font-bold text-xl text-[#1A1817]">
+            <span className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
               Bookshelf
             </span>
           </div>
