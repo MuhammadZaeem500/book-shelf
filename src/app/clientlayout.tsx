@@ -33,7 +33,7 @@ export default function ClientLayout({
   return (
     <AuthProvider>
       <div
-        className={`${dmSans.variable} bg-[#FFFFFF] dark:bg-[#141211] min-h-dvh text-[#1A1817] dark:text-[#F5F2EB] flex flex-col font-sans antialiased overflow-x-hidden transition-colors duration-200`}
+        className={`${dmSans.variable} bg-[#FAF7F2] dark:bg-[#141211] min-h-dvh text-[#1A1817] dark:text-[#F5F2EB] flex flex-col font-sans antialiased overflow-x-hidden transition-colors duration-200`}
       >
         {!isAuthPage && <Navbar />}
 
@@ -45,7 +45,7 @@ export default function ClientLayout({
           </main>
 
           {!isAuthPage && (
-            <div className="bg-[#F2EDE5] dark:bg-[#1D1A18] transition-colors">
+            <div className="bg-[#FAF7F2] dark:bg-[#1D1A18] transition-colors">
               <RightSidebar />
             </div>
           )}

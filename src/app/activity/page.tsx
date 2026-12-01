@@ -114,19 +114,19 @@ export default function ActivityPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817]">
+    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6 space-y-6 text-[#1A1817] dark:text-[#F5F2EB] bg-[#FAF7F2] dark:bg-[#141211]">
       <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1A1817]">
         Activity
       </h1>
 
       {/* Tab Controls */}
-      <div className="p-1 bg-[#EFE8DF]/60 border border-[#E0D8CE] rounded-2xl flex items-center">
+      <div className="p-1 bg-[#EFE8DF]/60 dark:bg-[#2E2926]/60 border border-[#E0D8CE] dark:border-[#3D3733] rounded-2xl flex items-center">
         <button
           onClick={() => setActiveTab("my")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "my"
-              ? "bg-white text-[#1A1817] shadow-xs"
-              : "text-[#736B63] hover:text-[#1A1817]"
+              ? "bg-[#FFFFFF] dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] shadow-xs"
+              : "text-[#736B63] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
           }`}
         >
           My Activity
@@ -135,8 +135,8 @@ export default function ActivityPage() {
           onClick={() => setActiveTab("friends")}
           className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-xl transition-all ${
             activeTab === "friends"
-              ? "bg-white text-[#1A1817] shadow-xs"
-              : "text-[#736B63] hover:text-[#1A1817]"
+              ? "bg-[#FFFFFF] dark:bg-[#1D1A18] text-[#1A1817] dark:text-[#F5F2EB] shadow-xs"
+              : "text-[#736B63] dark:text-[#A0958B] hover:text-[#1A1817] dark:hover:text-[#F5F2EB]"
           }`}
         >
           Friends&apos; Activity
@@ -144,7 +144,7 @@ export default function ActivityPage() {
       </div>
 
       {/* Activity List Container */}
-      <div className="bg-[#FAF7F2] border border-[#E8E0D5] rounded-3xl overflow-hidden divide-y divide-[#EFE8DF] shadow-sm min-h-50">
+      <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] border border-[#E8E0D5] dark:border-[#2E2926] rounded-3xl overflow-hidden divide-y divide-[#EFE8DF] dark:divide-[#2E2926] shadow-sm min-h-50">
         {loading ? (
           <div className="p-12 text-center text-sm text-[#8C837A]">
             Loading activities...

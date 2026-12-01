@@ -189,7 +189,7 @@ export default function Home() {
     : recommendedBooks.slice(0, 4);
 
   return (
-    <div className="p-6 space-y-8 max-w-auto mx-auto bg-[#FFFFFF] relative">
+    <div className="p-6 space-y-8 max-w-auto mx-auto bg-[#FAF7F2] dark:bg-[#141211] relative">
       {/* 1. Continue Reading Section / Add Trigger */}
       {currentlyReading ? (
         <ContinueReadingCard
@@ -228,14 +228,14 @@ export default function Home() {
       {/* Database Books Selection Modal */}
       {isSearchOpen && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-xl">
+          <div className="bg-[#FFFFFF] dark:bg-[#1D1A18] rounded-3xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] flex flex-col shadow-xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif font-bold text-xl text-[#1A1817]">
+              <h3 className="font-serif font-bold text-xl text-[#1A1817] dark:text-[#F5F2EB]">
                 Select from Database Books
               </h3>
               <button
                 onClick={() => setIsSearchOpen(false)}
-                className="text-gray-400 hover:text-gray-600 font-bold text-lg cursor-pointer"
+                className="text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 font-bold text-lg cursor-pointer"
               >
                 ✕
               </button>

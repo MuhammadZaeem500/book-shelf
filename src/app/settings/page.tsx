@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import SettingsSection from "@/src/components/settings/SettingsSection";
@@ -12,7 +12,7 @@ import SelectDropdown from "@/src/components/settings/SelectDropdown";
 import EditGenresModal from "@/src/components/settings/EditGenresModal";
 import ChangeEmailModal from "@/src/components/settings/ChangeEmailModal";
 import UpdatePasswordModal from "@/src/components/settings/UpdatePasswordModal";
-import { fetchApi } from "@/src/app/lib/api";
+import { settingsService } from "@/src/app/lib/services";
 
 const ALL_GENRES = [
   "Literary Fiction",
@@ -28,7 +28,9 @@ const ALL_GENRES = [
 
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("account");
-  const [email, setEmail] = useState("alex@example.com");
+  const [loading, setLoading] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   // Theme support
   const { theme, setTheme } = useTheme();
@@ -36,7 +38,30 @@ export default function SettingsPage() {
 
   useEffect(() => {
     setMounted(true);
+    loadSettings();
   }, []);
+
+  // Load settings from backend
+  const loadSettings = async () => {
+    try {
+      setLoading(true);
+      const [privacyData, notifData, readingData] = await Promise.all([
+        settingsService.getPrivacySettings(),
+        settingsService.getNotificationSettings(),
+        settingsService.getReadingPreferences(),
+      ]);
+
+      setPrivacy(privacyData);
+      setNotifications(notifData);
+      setDefaultStatus(readingData.defaultStatus);
+      setSelectedGenres(readingData.preferredGenres);
+      setAnnualGoal(readingData.annualGoal.toString());
+    } catch (err) {
+      console.log("Using default settings", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [privacy, setPrivacy] = useState({
     publicProfile: true,
@@ -73,6 +98,53 @@ export default function SettingsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isDeletedSuccess, setIsDeletedSuccess] = useState(false);
 
+  // Handle Privacy Settings Update
+  const handlePrivacyChange = async (key: string, value: any) => {
+    const updated = { ...privacy, [key]: value };
+    setPrivacy(updated);
+    
+    try {
+      setSaveError("");
+      await settingsService.updatePrivacySettings({ [key]: value });
+      setSaveSuccess("Privacy settings updated successfully!");
+      setTimeout(() => setSaveSuccess(""), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || "Failed to update privacy settings");
+      setTimeout(() => setSaveError(""), 3000);
+    }
+  };
+
+  // Handle Notification Settings Update
+  const handleNotificationChange = async (key: string, value: any) => {
+    const updated = { ...notifications, [key]: value };
+    setNotifications(updated);
+    
+    try {
+      setSaveError("");
+      await settingsService.updateNotificationSettings({ [key]: value });
+      setSaveSuccess("Notification settings updated successfully!");
+      setTimeout(() => setSaveSuccess(""), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || "Failed to update notification settings");
+      setTimeout(() => setSaveError(""), 3000);
+    }
+  };
+
+  // Handle Reading Preferences Update
+  const handleReadingStatusChange = async (value: string) => {
+    setDefaultStatus(value);
+    
+    try {
+      setSaveError("");
+      await settingsService.updateReadingPreferences({ defaultStatus: value });
+      setSaveSuccess("Reading status updated!");
+      setTimeout(() => setSaveSuccess(""), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || "Failed to update reading status");
+      setTimeout(() => setSaveError(""), 3000);
+    }
+  };
+
   const handleOpenGenreModal = () => {
     setTempGenres([...selectedGenres]);
     setIsGenreModalOpen(true);
@@ -84,9 +156,37 @@ export default function SettingsPage() {
     );
   };
 
-  const handleSaveGenres = () => {
+  const handleSaveGenres = async () => {
     setSelectedGenres(tempGenres);
     setIsGenreModalOpen(false);
+    
+    try {
+      setSaveError("");
+      await settingsService.updateReadingPreferences({
+        preferredGenres: tempGenres,
+      });
+      setSaveSuccess("Preferred genres updated!");
+      setTimeout(() => setSaveSuccess(""), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || "Failed to update genres");
+      setTimeout(() => setSaveError(""), 3000);
+    }
+  };
+
+  const handleAnnualGoalChange = async (value: string) => {
+    setAnnualGoal(value);
+    
+    try {
+      setSaveError("");
+      await settingsService.updateReadingPreferences({
+        annualGoal: parseInt(value) || 60,
+      });
+      setSaveSuccess("Annual goal updated!");
+      setTimeout(() => setSaveSuccess(""), 2000);
+    } catch (err: any) {
+      setSaveError(err.message || "Failed to update annual goal");
+      setTimeout(() => setSaveError(""), 3000);
+    }
   };
 
   // Execute DELETE /auth/account Request
@@ -96,10 +196,7 @@ export default function SettingsPage() {
     setIsDeleting(true);
 
     try {
-      await fetchApi("/auth/account", {
-        method: "DELETE",
-        body: JSON.stringify({ password: deletePassword }),
-      });
+      await settingsService.deleteAccount(deletePassword);
 
       localStorage.removeItem("access_token");
       localStorage.removeItem("token");
@@ -113,6 +210,18 @@ export default function SettingsPage() {
         err.message || "Failed to delete account. Please try again."
       );
       setIsDeleting(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await settingsService.signOut();
+    } catch (err) {
+      console.log("Sign out attempt");
+    } finally {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("token");
+      window.location.href = "/auth/sign-in";
     }
   };
 
@@ -138,6 +247,20 @@ export default function SettingsPage() {
           </Link>
           <h1 className="font-serif text-3xl">Settings</h1>
         </div>
+
+        {/* Success/Error Messages */}
+        {saveSuccess && (
+          <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-700 dark:text-green-400 text-sm flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5" />
+            {saveSuccess}
+          </div>
+        )}
+        {saveError && (
+          <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-700 dark:text-red-400 text-sm flex items-center gap-2">
+            <AlertCircle className="w-5 h-5" />
+            {saveError}
+          </div>
+        )}
 
         {/* Layout Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
@@ -186,9 +309,7 @@ export default function SettingsPage() {
                 >
                   <ToggleSwitch
                     checked={privacy.publicProfile}
-                    onChange={(v) =>
-                      setPrivacy({ ...privacy, publicProfile: v })
-                    }
+                    onChange={(v) => handlePrivacyChange("publicProfile", v)}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -198,9 +319,7 @@ export default function SettingsPage() {
                   <SelectDropdown
                     value={privacy.whoCanFollow}
                     options={["Anyone", "Only Friends", "No One"]}
-                    onChange={(v) =>
-                      setPrivacy({ ...privacy, whoCanFollow: v })
-                    }
+                    onChange={(v) => handlePrivacyChange("whoCanFollow", v)}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -209,9 +328,7 @@ export default function SettingsPage() {
                 >
                   <ToggleSwitch
                     checked={privacy.readingActivity}
-                    onChange={(v) =>
-                      setPrivacy({ ...privacy, readingActivity: v })
-                    }
+                    onChange={(v) => handlePrivacyChange("readingActivity", v)}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -221,9 +338,7 @@ export default function SettingsPage() {
                 >
                   <ToggleSwitch
                     checked={privacy.reviewsVisible}
-                    onChange={(v) =>
-                      setPrivacy({ ...privacy, reviewsVisible: v })
-                    }
+                    onChange={(v) => handlePrivacyChange("reviewsVisible", v)}
                   />
                 </SettingsRow>
               </SettingsSection>
@@ -238,9 +353,7 @@ export default function SettingsPage() {
                 >
                   <ToggleSwitch
                     checked={notifications.newFollowers}
-                    onChange={(v) =>
-                      setNotifications({ ...notifications, newFollowers: v })
-                    }
+                    onChange={(v) => handleNotificationChange("newFollowers", v)}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -249,9 +362,7 @@ export default function SettingsPage() {
                 >
                   <ToggleSwitch
                     checked={notifications.friendActivity}
-                    onChange={(v) =>
-                      setNotifications({ ...notifications, friendActivity: v })
-                    }
+                    onChange={(v) => handleNotificationChange("friendActivity", v)}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -261,10 +372,7 @@ export default function SettingsPage() {
                   <ToggleSwitch
                     checked={notifications.bookRecommendations}
                     onChange={(v) =>
-                      setNotifications({
-                        ...notifications,
-                        bookRecommendations: v,
-                      })
+                      handleNotificationChange("bookRecommendations", v)
                     }
                   />
                 </SettingsRow>
@@ -275,10 +383,7 @@ export default function SettingsPage() {
                   <ToggleSwitch
                     checked={notifications.reviewLikesComments}
                     onChange={(v) =>
-                      setNotifications({
-                        ...notifications,
-                        reviewLikesComments: v,
-                      })
+                      handleNotificationChange("reviewLikesComments", v)
                     }
                   />
                 </SettingsRow>
@@ -290,10 +395,7 @@ export default function SettingsPage() {
                   <ToggleSwitch
                     checked={notifications.emailNotifications}
                     onChange={(v) =>
-                      setNotifications({
-                        ...notifications,
-                        emailNotifications: v,
-                      })
+                      handleNotificationChange("emailNotifications", v)
                     }
                   />
                 </SettingsRow>
@@ -334,7 +436,7 @@ export default function SettingsPage() {
                   <SelectDropdown
                     value={defaultStatus}
                     options={["Currently Reading", "Want to Read", "Finished"]}
-                    onChange={setDefaultStatus}
+                    onChange={handleReadingStatusChange}
                   />
                 </SettingsRow>
                 <SettingsRow
@@ -345,7 +447,7 @@ export default function SettingsPage() {
                     onClick={handleOpenGenreModal}
                     className="text-xs text-[#C85A2B] hover:underline cursor-pointer"
                   >
-                    Edit &rarr;
+                    Edit →
                   </button>
                 </SettingsRow>
                 <SettingsRow title="Annual reading goal" isLast>
@@ -353,7 +455,7 @@ export default function SettingsPage() {
                     <input
                       type="number"
                       value={annualGoal}
-                      onChange={(e) => setAnnualGoal(e.target.value)}
+                      onChange={(e) => handleAnnualGoalChange(e.target.value)}
                       className="w-16 px-3 py-1.5 text-center bg-[#EFE8DF] dark:bg-[#2E2926] border border-[#E4DBCF] dark:border-[#3D3733] rounded-xl text-xs focus:outline-none"
                     />
                     <span className="text-xs text-[#736B63] dark:text-[#A0958B]">books</span>
@@ -372,11 +474,7 @@ export default function SettingsPage() {
                     isLast
                   >
                     <button
-                      onClick={() => {
-                        localStorage.removeItem("access_token");
-                        localStorage.removeItem("token");
-                        window.location.href = "/auth/sign-in";
-                      }}
+                      onClick={handleSignOut}
                       className="px-4 py-2 border border-[#E8E0D5] dark:border-[#2E2926] bg-white dark:bg-[#1D1A18] text-xs font-semibold rounded-xl hover:bg-[#FAF7F2] dark:hover:bg-[#2E2926] transition-colors cursor-pointer"
                     >
                       Sign Out
@@ -415,10 +513,9 @@ export default function SettingsPage() {
 
       <ChangeEmailModal
         isOpen={isEmailModalOpen}
-        currentEmail={email}
+        currentEmail="user@example.com"
         onClose={() => setIsEmailModalOpen(false)}
         onSave={(newEmail) => {
-          setEmail(newEmail);
           setIsEmailModalOpen(false);
         }}
       />
