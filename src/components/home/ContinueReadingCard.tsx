@@ -19,7 +19,9 @@ export default function ContinueReadingCard({
   const [isUpdating, setIsUpdating] = useState(false);
   const [showInput, setShowInput] = useState(false);
   const [inputVal, setInputVal] = useState(String(currentPage));
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false); // 👈 Local modal state
+  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [showCompletionMessage, setShowCompletionMessage] = useState(false);
 
   const safeCurrent = Math.max(0, pages ?? 0);
   const safeTotal = Math.max(1, totalPages ?? 100);
@@ -28,18 +30,27 @@ export default function ContinueReadingCard({
   const handleUpdatePages = async (newPages: number) => {
     if (!bookId) return;
     const clampedPages = Math.min(safeTotal, Math.max(0, newPages));
+    const isBookComplete = clampedPages >= safeTotal;
 
     try {
       setIsUpdating(true);
       await fetchApi(`/users/me/books/${bookId}/status`, {
         method: "PATCH",
         body: JSON.stringify({
-          status: clampedPages >= safeTotal ? "READ" : "READING",
+          status: isBookComplete ? "READ" : "READING",
           pagesRead: clampedPages,
         }),
       });
       setPages(clampedPages);
       setShowInput(false);
+
+      if (isBookComplete) {
+        setShowCompletionMessage(true);
+        setTimeout(() => {
+          setIsCompleted(true);
+        }, 2500);
+      }
+
       if (onProgressUpdated) onProgressUpdated();
     } catch (err) {
       console.error("Failed to update progress:", err);
@@ -48,12 +59,42 @@ export default function ContinueReadingCard({
     }
   };
 
+  const handleMarkAsRead = async () => {
+    if (!bookId) return;
+
+    try {
+      setIsUpdating(true);
+      await fetchApi(`/users/me/books/${bookId}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          status: "READ",
+          pagesRead: safeTotal,
+        }),
+      });
+      setPages(safeTotal);
+      setShowCompletionMessage(true);
+      setTimeout(() => {
+        setIsCompleted(true);
+      }, 2500);
+
+      if (onProgressUpdated) onProgressUpdated();
+    } catch (err) {
+      console.error("Failed to mark book as read:", err);
+      alert("Failed to mark book as read. Please try again.");
+    } finally {
+      setIsUpdating(false);
+    }
+  };
+
+  if (isCompleted) {
+    return null;
+  }
+
   return (
     <>
       <div className="w-full max-w-4xl font-sans">
         <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-[#2A160A] via-[#3B1F0E] to-[#4D2710] p-6 text-[#E6D7CB] shadow-xl">
           <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center">
-            {/* Cover Image / Placeholder Box */}
             <div className="relative shrink-0 w-36 h-52 rounded-xl overflow-hidden shadow-2xl bg-linear-to-b from-[#D4823A] to-[#6E3C14] border border-white/10 p-3 flex flex-col justify-between">
               {coverImage ? (
                 <Image
@@ -78,7 +119,6 @@ export default function ContinueReadingCard({
               )}
             </div>
 
-            {/* Book Info & Dynamic Controls */}
             <div className="flex-1 flex flex-col justify-between w-full space-y-4">
               <div>
                 <div className="flex items-center justify-between">
@@ -106,12 +146,10 @@ export default function ContinueReadingCard({
                 </p>
               </div>
 
-              {/* Progress Section */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs font-medium">
                   <span className="text-[#8C7463]">
-                    Page {safeCurrent.toLocaleString()} of{" "}
-                    {safeTotal.toLocaleString()}
+                    Page {safeCurrent.toLocaleString()} of {safeTotal.toLocaleString()}
                   </span>
                   <span className="text-sm font-bold text-[#E0A86A]">
                     {percentage}%
@@ -145,18 +183,27 @@ export default function ContinueReadingCard({
                 ) : null}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex items-center gap-3 pt-2 flex-wrap">
                 {bookId && !showInput && (
                   <button
                     onClick={() => handleUpdatePages(safeCurrent + 10)}
                     disabled={isUpdating}
-                    className="flex-1 py-2.5 px-5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="flex-1 min-w-max py-2.5 px-5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    Read +10 Pages &rarr;
+                    Read +10 Pages →
                   </button>
                 )}
-                {/* 🔍 Details Button opens modal locally */}
+
+                {percentage >= 80 && bookId && !showInput && (
+                  <button
+                    onClick={handleMarkAsRead}
+                    disabled={isUpdating}
+                    className="py-2.5 px-6 rounded-full border border-[#D4823A]/50 bg-[#D4823A]/20 hover:bg-[#D4823A]/40 text-[#E0A86A] text-sm font-medium transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    ✓ Mark as Read
+                  </button>
+                )}
+
                 <button
                   onClick={() => setIsDetailsOpen(true)}
                   className="py-2.5 px-6 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-sm font-medium transition-colors cursor-pointer"
@@ -166,10 +213,27 @@ export default function ContinueReadingCard({
               </div>
             </div>
           </div>
+
+          {showCompletionMessage && (
+            <div className="absolute inset-0 rounded-3xl bg-black/60 backdrop-blur-sm flex items-center justify-center animate-in fade-in duration-300">
+              <div className="text-center space-y-3">
+                <div className="text-5xl">🎉</div>
+                <h2 className="text-2xl font-serif font-bold text-white">
+                  Congratulations!
+                </h2>
+                <p className="text-sm text-[#E0A86A] font-medium">
+                  You've finished reading<br/>
+                  <span className="text-lg font-bold">{title}</span>
+                </p>
+                <p className="text-xs text-white/70 pt-2">
+                  Moving to your Read shelf...
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* 📖 Book Details Modal */}
       {isDetailsOpen && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-6 text-gray-900 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
