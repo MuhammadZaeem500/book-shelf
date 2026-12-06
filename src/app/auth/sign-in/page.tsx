@@ -44,6 +44,10 @@ export default function SignInPage() {
         }),
       });
 
+      if (!res?.access_token) {
+        throw new Error("Invalid response from server. Missing token.");
+      }
+
       const userPayload = res.user || {
         id: "user",
         email: formData.email,
@@ -71,7 +75,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F0EB] flex items-center justify-center p-4 sm:p-6 lg:p-8 text-[#1A1817]">
+    <div className="min-h-screen w-full bg-[#FAF7F2] dark:bg-[#141211] flex items-center justify-center p-4 sm:p-6 lg:p-8 text-[#1A1817] dark:text-[#F5F2EB]">
       <div className="w-full max-w-md space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#C85A2B] flex items-center justify-center text-white shadow-xs">
@@ -112,7 +116,7 @@ export default function SignInPage() {
               value={formData.email}
               onChange={handleChange}
               required
-              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all"
             />
           </div>
 
@@ -132,7 +136,7 @@ export default function SignInPage() {
                 onChange={handleChange}
                 placeholder="••••••••"
                 required
-                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] border border-[#E8E0D5] text-sm text-[#1A1817] placeholder-[#A09589] focus:outline-none focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
+                className="w-full px-4 py-3 rounded-xl bg-[#FAF7F2] dark:bg-[#2E2926] border border-[#E8E0D5] dark:border-[#3D3733] text-sm text-[#1A1817] dark:text-[#F5F2EB] placeholder-[#A09589] dark:placeholder-[#8C837A] focus:outline-none focus:border-[#C85A2B] dark:focus:border-[#C85A2B] focus:ring-1 focus:ring-[#C85A2B] transition-all pr-11"
               />
               <button
                 type="button"
@@ -161,7 +165,7 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-[#B85024] hover:bg-[#A3431D] active:bg-[#8F3918] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs mt-2 disabled:opacity-50"
+            className="w-full py-3.5 px-4 bg-[#C85A2B] hover:bg-[#B85024] active:bg-[#A3431D] text-white font-semibold text-sm rounded-xl transition-colors shadow-xs mt-2 disabled:opacity-50 dark:bg-[#C85A2B] dark:hover:bg-[#B85024]"
           >
             {loading ? "Signing in..." : "Sign In"}
           </button>

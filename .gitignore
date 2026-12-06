@@ -1,4 +1,3 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
 /node_modules
@@ -44,3 +43,11 @@ next-env.d.ts
 book-shelf-docs/.obsidian/workspace*
 book-shelf-docs/.obsidian/indexed*
 book-shelf-docs/.obsidian/cache*
+SETUP_VERIFICATION.txt
+tests/api-integration.test.ts
+THEME_COLOR_PALETTE.md
+WARM_PALETTE_GUIDE.md
+POPULARAUTHORSCARD_FIX.md
+PENGUIN_API_AND_RESPONSIVE_GUIDE.md
+SUPABASE_INTEGRATION_GUIDE.md
+SUPABASE_IMPLEMENTATION_CHECKLIST.md

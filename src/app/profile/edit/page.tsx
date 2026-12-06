@@ -6,15 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/src/app/context/AuthContext";
 import { fetchApi } from "@/src/app/lib/api";
-
-interface UserProfileData {
-  id: string;
-  name?: string;
-  username?: string;
-  bio?: string;
-  location?: string;
-  email?: string;
-}
+import { UserProfileData } from "@/src/types";
 
 export default function EditProfilePage() {
   const router = useRouter();
@@ -49,14 +41,16 @@ export default function EditProfilePage() {
 
         const data = await fetchApi<UserProfileData>("/users/me");
 
-        setFormData({
-          displayName: data.name || user?.name || "",
-          username:
-            data.username || (data.email ? data.email.split("@")[0] : ""),
-          bio: data.bio || "",
-          location: data.location || "",
-          email: data.email || user?.email || "",
-        });
+        if (data) {
+          setFormData({
+            displayName: data.name || user?.name || "",
+            username:
+              data.username || (data.email ? data.email.split("@")[0] : ""),
+            bio: data.bio || "",
+            location: data.location || "",
+            email: data.email || user?.email || "",
+          });
+        }
       } catch (err) {
         console.error("Failed to load backend profile data:", err);
       } finally {
@@ -95,8 +89,8 @@ export default function EditProfilePage() {
       if (token && user) {
         login(token, {
           ...user,
-          name: updatedUser.name || formData.displayName,
-          email: updatedUser.email || formData.email,
+          name: updatedUser?.name || formData.displayName,
+          email: updatedUser?.email || formData.email,
         });
       }
 
@@ -124,7 +118,7 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 text-[#1A1817] max-h-[85vh] overflow-y-auto [scrollbar-color:#C85A2B_#FAF7F2] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-[#FAF7F2] [&::-webkit-scrollbar-thumb]:bg-[#C85A2B] [&::-webkit-scrollbar-thumb]:rounded-full">
+    <div className="w-full max-w-3xl mx-auto p-4 sm:p-6 lg:p-8 space-y-6 text-[#1A1817]">
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.back()}
@@ -265,7 +259,7 @@ export default function EditProfilePage() {
 
             <hr className="border-[#E8E0D5] my-2" />
             <Link
-              href="auth/change-password"
+              href="/auth/change-password"
               className="flex items-center justify-between py-1 text-sm font-semibold text-[#1A1817] hover:text-[#C85A2B] transition-colors"
             >
               <span>Change Password</span>
